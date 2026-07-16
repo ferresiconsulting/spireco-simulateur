@@ -1,0 +1,208 @@
+import { useMemo, useState } from 'react'
+import type {
+  CalculationResult,
+  ClientInfo,
+  ConsumptionInfo,
+  EnergyScenario,
+  FinanceInfo,
+  FinancialResult,
+  RoofInfo,
+  SystemInfo,
+} from '../types'
+import {
+  KIT_SIZES,
+  ORIENTATION_FACTOR,
+  REGION_YIELD,
+  BATTERY_SIZES,
+  maxKwcFromRoofSurface,
+  panelsCount,
+  suggestBatteryKwh,
+  suggestKitKwc,
+} from '../calculations/sizing'
+import { computeEnergyScenario, computeProduction } from '../calculations/energyModel'
+import { computeFinancials } from '../calculations/financials'
+
+function todayISO(): string {
+  const d = new Date()
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  const dd = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${mm}-${dd}`
+}
+
+const emptyClient: ClientInfo = {
+  firstName: '',
+  lastName: '',
+  address: '',
+  postalCode: '',
+  city: '',
+  phone: '',
+  email: '',
+  visitDate: todayISO(),
+  salesRep: '',
+}
+
+const emptyConsumption: ConsumptionInfo = {
+  annualConsumptionKwh: '',
+  pricePerKwh: '',
+  dayConsumptionPercent: 60,
+}
+
+const emptyRoof: RoofInfo = {
+  region: 'PACA',
+  orientation: 'Sud',
+  roofSurface: '',
+}
+
+const defaultSystem: SystemInfo = {
+  kitKwc: KIT_SIZES[0],
+  batteryKwh: BATTERY_SIZES[0],
+  kitAuto: true,
+  batteryAuto: true,
+  heatPump: false,
+  hotWaterThermo: false,
+}
+
+const emptyFinance: FinanceInfo = {
+  pricePerKwc: '',
+  pricePerKwhBattery: '',
+  subsidies: 0,
+  buybackRateCents: 1.1,
+  electricityPriceIncrease: 5,
+  panelDegradation: 0.5,
+}
+
+export function useReportState() {
+  const [client, setClient] = useState<ClientInfo>({ ...emptyClient })
+  const [consumption, setConsumption] = useState<ConsumptionInfo>({ ...emptyConsumption })
+  const [roof, setRoof] = useState<RoofInfo>({ ...emptyRoof })
+  const [system, setSystem] = useState<SystemInfo>({ ...defaultSystem })
+  const [finance, setFinance] = useState<FinanceInfo>({ ...emptyFinance })
+
+  const regionYield = REGION_YIELD[roof.region]
+  const orientationFactor = ORIENTATION_FACTOR[roof.orientation]
+  const annualConsumptionKwh = typeof consumption.annualConsumptionKwh === 'number' ? consumption.annualConsumptionKwh : 0
+
+  const suggestedKitKwc = useMemo(
+    () => suggestKitKwc(annualConsumptionKwh, regionYield),
+    [annualConsumptionKwh, regionYield]
+  )
+  const suggestedBatteryKwh = useMemo(
+    () => suggestBatteryKwh(annualConsumptionKwh, consumption.dayConsumptionPercent),
+    [annualConsumptionKwh, consumption.dayConsumptionPercent]
+  )
+
+  // Apply auto-suggestions while the user hasn't manually touched the select.
+  const effectiveKitKwc = system.kitAuto ? suggestedKitKwc : system.kitKwc
+  const effectiveBatteryKwh = system.batteryAuto ? suggestedBatteryKwh : system.batteryKwh
+
+  function updateClient(patch: Partial<ClientInfo>) {
+    setClient((prev) => ({ ...prev, ...patch }))
+  }
+  function updateConsumption(patch: Partial<ConsumptionInfo>) {
+    setConsumption((prev) => ({ ...prev, ...patch }))
+  }
+  function updateRoof(patch: Partial<RoofInfo>) {
+    setRoof((prev) => ({ ...prev, ...patch }))
+  }
+  function setKitKwc(value: number) {
+    setSystem((prev) => ({ ...prev, kitKwc: value, kitAuto: false }))
+  }
+  function setBatteryKwh(value: number) {
+    setSystem((prev) => ({ ...prev, batteryKwh: value, batteryAuto: false }))
+  }
+  function updateSystem(patch: Partial<Pick<SystemInfo, 'heatPump' | 'hotWaterThermo'>>) {
+    setSystem((prev) => ({ ...prev, ...patch }))
+  }
+  function updateFinance(patch: Partial<FinanceInfo>) {
+    setFinance((prev) => ({ ...prev, ...patch }))
+  }
+
+  function resetAll() {
+    setClient({ ...emptyClient, visitDate: todayISO() })
+    setConsumption({ ...emptyConsumption })
+    setRoof({ ...emptyRoof })
+    setSystem({ ...defaultSystem })
+    setFinance({ ...emptyFinance })
+  }
+
+  const maxKwcFromRoof = roof.roofSurface !== '' ? maxKwcFromRoofSurface(roof.roofSurface) : null
+  const roofExceeded = maxKwcFromRoof !== null && effectiveKitKwc > maxKwcFromRoof
+
+  const hasConsumptionData = annualConsumptionKwh > 0 && consumption.pricePerKwh !== '' && consumption.pricePerKwh > 0
+  const hasFinanceData = finance.pricePerKwc !== '' && finance.pricePerKwc > 0 && finance.pricePerKwhBattery !== '' && finance.pricePerKwhBattery >= 0
+
+  const calculation: CalculationResult = useMemo(() => {
+    const production = computeProduction(effectiveKitKwc, regionYield, orientationFactor)
+
+    let energy: EnergyScenario | null = null
+    if (hasConsumptionData) {
+      energy = computeEnergyScenario(annualConsumptionKwh, consumption.dayConsumptionPercent, production, effectiveBatteryKwh)
+    }
+
+    let financial: FinancialResult | null = null
+    if (hasConsumptionData && hasFinanceData && energy) {
+      financial = computeFinancials({
+        annualConsumptionKwh,
+        pricePerKwh: consumption.pricePerKwh as number,
+        kitKwc: effectiveKitKwc,
+        pricePerKwc: finance.pricePerKwc as number,
+        batteryKwh: effectiveBatteryKwh,
+        pricePerKwhBattery: finance.pricePerKwhBattery as number,
+        subsidies: finance.subsidies,
+        selfConsoWithBattery: energy.selfConsoWithBattery,
+        exportedWithBattery: energy.exportedWithBattery,
+        buybackRateCents: finance.buybackRateCents,
+        electricityPriceIncreasePercent: finance.electricityPriceIncrease,
+        panelDegradationPercent: finance.panelDegradation,
+      })
+    }
+
+    return {
+      regionYield,
+      orientationFactor,
+      suggestedKitKwc,
+      suggestedBatteryKwh,
+      maxKwcFromRoofSurface: maxKwcFromRoof,
+      roofExceeded,
+      energy,
+      financial,
+      panelsCount: panelsCount(effectiveKitKwc),
+      hasConsumptionData,
+      hasFinanceData,
+    }
+  }, [
+    effectiveKitKwc,
+    effectiveBatteryKwh,
+    regionYield,
+    orientationFactor,
+    hasConsumptionData,
+    hasFinanceData,
+    annualConsumptionKwh,
+    consumption.dayConsumptionPercent,
+    consumption.pricePerKwh,
+    finance,
+    suggestedKitKwc,
+    suggestedBatteryKwh,
+    maxKwcFromRoof,
+    roofExceeded,
+  ])
+
+  return {
+    client,
+    consumption,
+    roof,
+    system: { ...system, kitKwc: effectiveKitKwc, batteryKwh: effectiveBatteryKwh },
+    finance,
+    calculation,
+    updateClient,
+    updateConsumption,
+    updateRoof,
+    setKitKwc,
+    setBatteryKwh,
+    updateSystem,
+    updateFinance,
+    resetAll,
+  }
+}
+
+export type ReportStateApi = ReturnType<typeof useReportState>

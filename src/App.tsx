@@ -1,0 +1,102 @@
+import { useRef, useState } from 'react'
+import { useReportState } from './hooks/useReportState'
+import ClientForm from './components/form/ClientForm'
+import ConsumptionForm from './components/form/ConsumptionForm'
+import RoofForm from './components/form/RoofForm'
+import SystemForm from './components/form/SystemForm'
+import FinanceForm from './components/form/FinanceForm'
+import ReportPreview from './components/report/ReportPreview'
+import type { ReportPageRefs } from './components/report/ReportPreview'
+import { exportReportToPdf } from './lib/pdfExport'
+import './styles/app.css'
+import './styles/form.css'
+import './styles/report.css'
+
+export default function App() {
+  const {
+    client,
+    consumption,
+    roof,
+    system,
+    finance,
+    calculation,
+    updateClient,
+    updateConsumption,
+    updateRoof,
+    setKitKwc,
+    setBatteryKwh,
+    updateSystem,
+    updateFinance,
+    resetAll,
+  } = useReportState()
+
+  const [isExporting, setIsExporting] = useState(false)
+
+  const pageRefs: ReportPageRefs = {
+    cover: useRef<HTMLDivElement>(null),
+    context: useRef<HTMLDivElement>(null),
+    analysis: useRef<HTMLDivElement>(null),
+    situation: useRef<HTMLDivElement>(null),
+    cta: useRef<HTMLDivElement>(null),
+  }
+
+  const reportData = { client, consumption, roof, system, finance }
+
+  async function handleGeneratePdf() {
+    setIsExporting(true)
+    try {
+      await exportReportToPdf(pageRefs, client)
+    } catch (err) {
+      console.error(err)
+      window.alert("Une erreur est survenue pendant la génération du PDF. Réessayez.")
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
+  function handleReset() {
+    if (window.confirm('Réinitialiser toutes les données saisies pour ce client ?')) {
+      resetAll()
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="app-header__brand">
+          <div className="app-header__logo" />
+          <div>
+            <div className="app-header__title">SPIRECO</div>
+            <div className="app-header__subtitle">Simulateur prospect — RDV client</div>
+          </div>
+        </div>
+      </header>
+
+      <div className="form-panel">
+        <ClientForm client={client} onChange={updateClient} />
+        <ConsumptionForm consumption={consumption} onChange={updateConsumption} />
+        <RoofForm
+          roof={roof}
+          onChange={updateRoof}
+          roofExceeded={calculation.roofExceeded}
+          maxKwc={calculation.maxKwcFromRoofSurface}
+        />
+        <SystemForm system={system} onKitChange={setKitKwc} onBatteryChange={setBatteryKwh} onSystemChange={updateSystem} />
+        <FinanceForm finance={finance} onChange={updateFinance} />
+
+        <div className="actions-bar">
+          <button className="btn btn-secondary" onClick={handleReset} disabled={isExporting}>
+            Nouveau client / réinitialiser
+          </button>
+          <button className="btn btn-primary" onClick={handleGeneratePdf} disabled={isExporting}>
+            {isExporting ? 'Génération en cours…' : 'Générer le PDF'}
+          </button>
+        </div>
+      </div>
+
+      <div className="preview-panel">
+        <ReportPreview data={reportData} calculation={calculation} pageRefs={pageRefs} />
+      </div>
+    </div>
+  )
+}

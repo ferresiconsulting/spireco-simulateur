@@ -1,0 +1,118 @@
+.form-section {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  background: var(--white);
+}
+
+.form-section__title {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.form-section__number {
+  color: var(--orange);
+  margin-right: 6px;
+}
+
+.form-section__hint {
+  font-size: 12px;
+  color: var(--slate);
+  margin-bottom: 12px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field--full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.field label .required {
+  color: var(--orange);
+}
+
+.field input,
+.field select {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 9px 10px;
+  font-size: 13px;
+  color: var(--navy);
+  background: var(--white);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--orange);
+  outline-offset: -1px;
+}
+
+.field input::placeholder {
+  color: #a7aec0;
+}
+
+.field-note {
+  font-size: 11px;
+  color: var(--slate);
+}
+
+.field-note--warn {
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.checkbox-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--orange);
+}
+
+.checkbox-row label {
+  font-size: 13px;
+  color: var(--navy);
+  font-weight: 500;
+}
+
+.auto-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--green);
+  background: rgba(31, 156, 130, 0.12);
+  border-radius: 3px;
+  padding: 1px 6px;
+  margin-left: 6px;
+}

@@ -1,0 +1,69 @@
+import type { RefObject } from 'react'
+import type { CalculationResult, ReportData } from '../../types'
+import { useElementWidth } from '../../hooks/useElementWidth'
+import CoverPage from './CoverPage'
+import ContextPage from './ContextPage'
+import AnalysisPage from './AnalysisPage'
+import SituationPage from './SituationPage'
+import CtaPage from './CtaPage'
+
+export interface ReportPageRefs {
+  cover: RefObject<HTMLDivElement>
+  context: RefObject<HTMLDivElement>
+  analysis: RefObject<HTMLDivElement>
+  situation: RefObject<HTMLDivElement>
+  cta: RefObject<HTMLDivElement>
+}
+
+interface Props {
+  data: ReportData
+  calculation: CalculationResult
+  pageRefs: ReportPageRefs
+}
+
+const A4_WIDTH = 794
+const A4_HEIGHT = 1123
+
+export default function ReportPreview({ data, calculation, pageRefs }: Props) {
+  const { ref, width } = useElementWidth<HTMLDivElement>()
+  const DESKTOP_MAX_SCALE = 0.7
+  const scale = width > 0 ? Math.min(DESKTOP_MAX_SCALE, width / A4_WIDTH) : DESKTOP_MAX_SCALE
+
+  const pageStyle = { transform: `scale(${scale})`, transformOrigin: 'top left' as const }
+
+  const pages = [
+    { key: 'cover', label: 'Page 1 — Couverture', node: <CoverPage ref={pageRefs.cover} data={data} style={pageStyle} /> },
+    { key: 'context', label: 'Page 2 — Le contexte 2026', node: <ContextPage ref={pageRefs.context} style={pageStyle} /> },
+    {
+      key: 'analysis',
+      label: 'Page 3 — Analyse & système recommandé',
+      node: <AnalysisPage ref={pageRefs.analysis} data={data} calculation={calculation} style={pageStyle} />,
+    },
+    {
+      key: 'situation',
+      label: 'Page 4 — Votre situation',
+      node: <SituationPage ref={pageRefs.situation} data={data} calculation={calculation} style={pageStyle} />,
+    },
+    { key: 'cta', label: 'Page 5 — Prochaines étapes', node: <CtaPage ref={pageRefs.cta} style={pageStyle} /> },
+  ]
+
+  return (
+    <div ref={ref} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 28 }}>
+      {pages.map((page) => (
+        <div key={page.key} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--slate)' }}>{page.label}</span>
+          <div
+            className="page-frame"
+            style={{
+              width: A4_WIDTH * scale,
+              height: A4_HEIGHT * scale,
+              overflow: 'hidden',
+            }}
+          >
+            {page.node}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
