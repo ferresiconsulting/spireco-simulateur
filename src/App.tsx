@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useReportState } from './hooks/useReportState'
 import ClientForm from './components/form/ClientForm'
 import ConsumptionForm from './components/form/ConsumptionForm'
@@ -43,7 +44,9 @@ export default function App() {
   const reportData = { client, consumption, roof, system, finance }
 
   async function handleGeneratePdf() {
-    setIsExporting(true)
+    // flushSync forces the unscaled (forExport) layout to commit to the DOM
+    // synchronously, before html2canvas starts reading it.
+    flushSync(() => setIsExporting(true))
     try {
       await exportReportToPdf(pageRefs, client)
     } catch (err) {
@@ -95,7 +98,7 @@ export default function App() {
       </div>
 
       <div className="preview-panel">
-        <ReportPreview data={reportData} calculation={calculation} pageRefs={pageRefs} />
+        <ReportPreview data={reportData} calculation={calculation} pageRefs={pageRefs} forExport={isExporting} />
       </div>
     </div>
   )

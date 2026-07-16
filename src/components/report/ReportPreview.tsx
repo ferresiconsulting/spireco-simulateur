@@ -19,17 +19,23 @@ interface Props {
   data: ReportData
   calculation: CalculationResult
   pageRefs: ReportPageRefs
+  forExport?: boolean
 }
 
 const A4_WIDTH = 794
 const A4_HEIGHT = 1123
 
-export default function ReportPreview({ data, calculation, pageRefs }: Props) {
+export default function ReportPreview({ data, calculation, pageRefs, forExport = false }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
   const DESKTOP_MAX_SCALE = 0.7
-  const scale = width > 0 ? Math.min(DESKTOP_MAX_SCALE, width / A4_WIDTH) : DESKTOP_MAX_SCALE
+  const previewScale = width > 0 ? Math.min(DESKTOP_MAX_SCALE, width / A4_WIDTH) : DESKTOP_MAX_SCALE
+  const scale = forExport ? 1 : previewScale
 
-  const pageStyle = { transform: `scale(${scale})`, transformOrigin: 'top left' as const }
+  // During export, the transform must be driven by React state (not a
+  // one-off DOM mutation from pdfExport.ts) — any unrelated re-render
+  // (e.g. the "Génération en cours…" button toggling) would otherwise
+  // reapply the scaled transform mid-capture and truncate the page.
+  const pageStyle = { transform: forExport ? 'none' : `scale(${scale})`, transformOrigin: 'top left' as const }
 
   const pages = [
     { key: 'cover', label: 'Page 1 — Couverture', node: <CoverPage ref={pageRefs.cover} data={data} style={pageStyle} /> },
@@ -57,7 +63,7 @@ export default function ReportPreview({ data, calculation, pageRefs }: Props) {
             style={{
               width: A4_WIDTH * scale,
               height: A4_HEIGHT * scale,
-              overflow: 'hidden',
+              overflow: forExport ? 'visible' : 'hidden',
             }}
           >
             {page.node}

@@ -18,23 +18,21 @@ function waitForPaint(): Promise<void> {
 }
 
 async function captureElement(el: HTMLDivElement): Promise<string> {
-  const previousTransform = el.style.transform
-  el.style.transform = 'none'
-  await waitForPaint()
-  try {
-    const canvas = await html2canvas(el, {
-      scale: 2,
-      backgroundColor: '#ffffff',
-      useCORS: true,
-      width: A4_WIDTH_PX,
-      height: A4_HEIGHT_PX,
-      windowWidth: A4_WIDTH_PX,
-      windowHeight: A4_HEIGHT_PX,
-    })
-    return canvas.toDataURL('image/png', 1.0)
-  } finally {
-    el.style.transform = previousTransform
-  }
+  // The caller is responsible for making sure `el` is already laid out
+  // unscaled (forExport) before this runs — see ReportPreview's `forExport`
+  // prop, applied via flushSync in App.tsx. Do not toggle el.style.transform
+  // here: any unrelated React re-render during the capture loop would
+  // reapply the scaled preview transform mid-capture and truncate the page.
+  const canvas = await html2canvas(el, {
+    scale: 2,
+    backgroundColor: '#ffffff',
+    useCORS: true,
+    width: A4_WIDTH_PX,
+    height: A4_HEIGHT_PX,
+    windowWidth: A4_WIDTH_PX,
+    windowHeight: A4_HEIGHT_PX,
+  })
+  return canvas.toDataURL('image/png', 1.0)
 }
 
 function sanitizeFilePart(value: string): string {
@@ -61,6 +59,8 @@ export async function exportReportToPdf(pageRefs: ReportPageRefs, client: Client
   }
 
   const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' })
+
+  await waitForPaint()
 
   for (let i = 0; i < elements.length; i++) {
     const dataUrl = await captureElement(elements[i])
