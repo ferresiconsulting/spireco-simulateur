@@ -63,8 +63,8 @@ const defaultSystem: SystemInfo = {
 }
 
 const emptyFinance: FinanceInfo = {
-  pricePerKwc: '',
-  pricePerKwhBattery: '',
+  kitInstalledPrice: '',
+  batteryInstalledPrice: '',
   subsidies: 0,
   buybackRateCents: 1.1,
   electricityPriceIncrease: 5,
@@ -129,7 +129,11 @@ export function useReportState() {
   const roofExceeded = maxKwcFromRoof !== null && effectiveKitKwc > maxKwcFromRoof
 
   const hasConsumptionData = annualConsumptionKwh > 0 && consumption.pricePerKwh !== '' && consumption.pricePerKwh > 0
-  const hasFinanceData = finance.pricePerKwc !== '' && finance.pricePerKwc > 0 && finance.pricePerKwhBattery !== '' && finance.pricePerKwhBattery >= 0
+  const hasFinanceData =
+    finance.kitInstalledPrice !== '' &&
+    finance.kitInstalledPrice > 0 &&
+    finance.batteryInstalledPrice !== '' &&
+    finance.batteryInstalledPrice >= 0
 
   const calculation: CalculationResult = useMemo(() => {
     const production = computeProduction(effectiveKitKwc, regionYield, orientationFactor)
@@ -144,10 +148,8 @@ export function useReportState() {
       financial = computeFinancials({
         annualConsumptionKwh,
         pricePerKwh: consumption.pricePerKwh as number,
-        kitKwc: effectiveKitKwc,
-        pricePerKwc: finance.pricePerKwc as number,
-        batteryKwh: effectiveBatteryKwh,
-        pricePerKwhBattery: finance.pricePerKwhBattery as number,
+        kitInstalledPrice: finance.kitInstalledPrice as number,
+        batteryInstalledPrice: finance.batteryInstalledPrice as number,
         subsidies: finance.subsidies,
         selfConsoWithBattery: energy.selfConsoWithBattery,
         exportedWithBattery: energy.exportedWithBattery,

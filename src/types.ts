@@ -35,8 +35,8 @@ export interface SystemInfo {
 }
 
 export interface FinanceInfo {
-  pricePerKwc: number | ''
-  pricePerKwhBattery: number | ''
+  kitInstalledPrice: number | ''
+  batteryInstalledPrice: number | ''
   subsidies: number
   buybackRateCents: number
   electricityPriceIncrease: number

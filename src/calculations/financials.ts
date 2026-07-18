@@ -5,10 +5,8 @@ const PROJECTION_YEARS = 20
 export function computeFinancials(params: {
   annualConsumptionKwh: number
   pricePerKwh: number
-  kitKwc: number
-  pricePerKwc: number
-  batteryKwh: number
-  pricePerKwhBattery: number
+  kitInstalledPrice: number
+  batteryInstalledPrice: number
   subsidies: number
   selfConsoWithBattery: number
   exportedWithBattery: number
@@ -19,10 +17,8 @@ export function computeFinancials(params: {
   const {
     annualConsumptionKwh,
     pricePerKwh,
-    kitKwc,
-    pricePerKwc,
-    batteryKwh,
-    pricePerKwhBattery,
+    kitInstalledPrice,
+    batteryInstalledPrice,
     subsidies,
     selfConsoWithBattery,
     exportedWithBattery,
@@ -36,7 +32,7 @@ export function computeFinancials(params: {
   const panelDegradation = panelDegradationPercent / 100
 
   const currentInvoice = annualConsumptionKwh * pricePerKwh
-  const installationCost = kitKwc * pricePerKwc + batteryKwh * pricePerKwhBattery - subsidies
+  const installationCost = kitInstalledPrice + batteryInstalledPrice - subsidies
   const year1Saving = selfConsoWithBattery * pricePerKwh + exportedWithBattery * buybackRate
   const newInvoice = Math.max(0, currentInvoice - year1Saving)
 

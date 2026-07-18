@@ -12,30 +12,30 @@ export default function FinanceForm({ finance, onChange }: Props) {
       <h2 className="form-section__title">
         <span className="form-section__number">5</span>Paramètres financiers
       </h2>
-      <p className="form-section__hint">Dépend de la grille tarifaire du commercial — à renseigner.</p>
+      <p className="form-section__hint">Prix total TTC posé (pas un prix au kWc/kWh) — dépend de la grille tarifaire du commercial.</p>
       <div className="field-grid">
         <div className="field field--full">
           <label>
-            Prix du kit PV (€/kWc) <span className="required">*</span>
+            Prix du kit PV posé (€ TTC) <span className="required">*</span>
           </label>
           <input
             type="number"
             min={0}
-            value={finance.pricePerKwc}
-            onChange={(e) => onChange({ pricePerKwc: parseOptionalNumber(e.target.value) })}
-            placeholder="ex. 1900"
+            value={finance.kitInstalledPrice}
+            onChange={(e) => onChange({ kitInstalledPrice: parseOptionalNumber(e.target.value) })}
+            placeholder="ex. 15900"
           />
         </div>
         <div className="field field--full">
           <label>
-            Prix de la batterie (€/kWh) <span className="required">*</span>
+            Prix de la batterie posée (€ TTC) <span className="required">*</span>
           </label>
           <input
             type="number"
             min={0}
-            value={finance.pricePerKwhBattery}
-            onChange={(e) => onChange({ pricePerKwhBattery: parseOptionalNumber(e.target.value) })}
-            placeholder="ex. 700"
+            value={finance.batteryInstalledPrice}
+            onChange={(e) => onChange({ batteryInstalledPrice: parseOptionalNumber(e.target.value) })}
+            placeholder="ex. 9900"
           />
         </div>
         <div className="field">
