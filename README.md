@@ -20,6 +20,16 @@ npm run preview   # pour vérifier le build localement
 
 Le dossier `dist/` généré est prêt pour un déploiement statique (Vercel : `vercel deploy` ou import du repo).
 
+## Photo + carte de l'adresse (optionnel)
+
+Pour afficher une vue de la rue (Street View) et une vue satellite dès que l'adresse du client est saisie :
+
+1. Crée une clé API sur [Google Cloud Console](https://console.cloud.google.com/) avec les API **Street View Static API** et **Maps Static API** activées, restreinte aux domaines autorisés.
+2. En local : copie `.env.example` vers `.env` et renseigne `VITE_GOOGLE_MAPS_API_KEY`.
+3. Sur Vercel : Project Settings → Environment Variables → ajoute `VITE_GOOGLE_MAPS_API_KEY` (puis redéploie).
+
+Sans clé configurée, cette section reste simplement masquée — le reste de l'app fonctionne normalement.
+
 ## Notes
 
 - Aucune donnée n'est envoyée à un serveur : tout reste en mémoire côté navigateur.

@@ -6,3 +6,5 @@ dist-ssr
 .ts-build
 *.tsbuildinfo
 .claude
+.env
+.env.local

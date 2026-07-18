@@ -1,4 +1,5 @@
 import type { ClientInfo } from '../../types'
+import AddressPreview from './AddressPreview'
 
 interface Props {
   client: ClientInfo
@@ -49,6 +50,7 @@ export default function ClientForm({ client, onChange }: Props) {
           <input value={client.salesRep} onChange={(e) => onChange({ salesRep: e.target.value })} placeholder="Nom du commercial" />
         </div>
       </div>
+      <AddressPreview address={client.address} postalCode={client.postalCode} city={client.city} />
     </section>
   )
 }
