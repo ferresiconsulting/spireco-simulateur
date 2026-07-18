@@ -8,7 +8,7 @@ interface Props {
 }
 
 const CoverPage = forwardRef<HTMLDivElement, Props>(({ data, style }, ref) => {
-  const { client, system } = data
+  const { client } = data
   const fullName = `${client.firstName} ${client.lastName}`.trim() || 'votre projet'
   const formattedDate = client.visitDate
     ? new Date(client.visitDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })
@@ -16,61 +16,43 @@ const CoverPage = forwardRef<HTMLDivElement, Props>(({ data, style }, ref) => {
 
   return (
     <div className="report-page cover-page" ref={ref} style={style}>
-      <div className="cover__banner">
-        <div className="cover__logo-row">
-          <div className="cover__logo-mark" />
-          <div className="cover__wordmark">SPIRECO</div>
-        </div>
-        <div className="report-page__eyebrow">Guide commercial 2026</div>
+      <img className="cover__photo" src="/cover-photo.jpg" alt="" />
+      <div className="cover__scrim-top" />
+      <div className="cover__scrim-bottom" />
+
+      <div className="cover__hero">
+        <div className="report-page__eyebrow cover__eyebrow-pill">Guide commercial 2026</div>
         <h1 className="cover__title">
-          Reprenez le contrôle
-          <span>de votre énergie</span>
+          Votre étude solaire
+          <span className="cover__title-line2">personnalisée</span>
         </h1>
-        <p className="cover__subtitle">Étude personnalisée pour {fullName}</p>
+        <p className="cover__name">{fullName}</p>
       </div>
 
-      <div className="cover__body">
-        <table className="cover__info-table">
-          <tbody>
-            <tr>
-              <td>Adresse</td>
-              <td>
-                {client.address || '—'}
-                {client.postalCode || client.city ? `, ${client.postalCode} ${client.city}` : ''}
-              </td>
-            </tr>
-            <tr>
-              <td>Téléphone</td>
-              <td>{client.phone || '—'}</td>
-            </tr>
-            <tr>
-              <td>Email</td>
-              <td>{client.email || '—'}</td>
-            </tr>
-            <tr>
-              <td>Date de visite</td>
-              <td>{formattedDate}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div className="cover__pitch">
-          Ce dossier a été préparé en direct avec vous, à partir de votre consommation réelle. Il présente un
-          dimensionnement solaire + batterie adapté à votre logement, la projection financière sur 20 ans, et les
-          prochaines étapes pour démarrer votre projet dès aujourd'hui.
+      <div className="cover__foot">
+        <div className="cover__info-row">
+          <div>
+            <span className="cover__info-label">Adresse</span>
+            <span className="cover__info-value">
+              {client.address || '—'}
+              {client.postalCode || client.city ? `, ${client.postalCode} ${client.city}` : ''}
+            </span>
+          </div>
+          <div>
+            <span className="cover__info-label">Téléphone</span>
+            <span className="cover__info-value">{client.phone || '—'}</span>
+          </div>
+          <div>
+            <span className="cover__info-label">Date de visite</span>
+            <span className="cover__info-value">{formattedDate}</span>
+          </div>
         </div>
 
-        <div className="cover__pills">
-          <span className="pill pill--active">Solaire</span>
-          <span className="pill pill--active">Batterie</span>
-          <span className={`pill ${system.heatPump ? 'pill--active' : ''}`}>Pompe à chaleur</span>
-          <span className={`pill ${system.hotWaterThermo ? 'pill--active' : ''}`}>Eau chaude</span>
+        <div className="cover__logo-badge">
+          <img className="cover__logo-img" src="/spireco-logo.png" alt="SPIRECO" />
         </div>
-      </div>
 
-      <div className="cover__footer">
-        <span>SPIRECO — filiale du Groupe INNOV8</span>
-        <span>Votre commercial : {client.salesRep || '—'}</span>
+        <p className="cover__salesrep">Votre commercial : {client.salesRep || '—'}</p>
       </div>
     </div>
   )

@@ -8,3 +8,4 @@ dist-ssr
 .claude
 .env
 .env.local
+assets-extract
