@@ -60,7 +60,14 @@ async function captureElement(el: HTMLDivElement): Promise<string> {
     windowWidth: A4_WIDTH_PX,
     windowHeight: A4_HEIGHT_PX,
   })
-  return canvas.toDataURL('image/png', 1.0)
+  // JPEG, not PNG: each page is a lossless-vs-lossy tradeoff, and pages with
+  // photographic content (cover photo, satellite tiles) blow up hugely as
+  // PNG (~10-15 MB/page, ~70-100 MB for a 5-7 page dossier — too big to
+  // email, slow to generate/open). Quality 0.92 is visually indistinguishable
+  // for a business document at this resolution and cuts file size by roughly
+  // 10-20x. Background is always opaque white (see backgroundColor above),
+  // so JPEG's lack of transparency support costs nothing here.
+  return canvas.toDataURL('image/jpeg', 0.92)
 }
 
 function sanitizeFilePart(value: string): string {
@@ -94,7 +101,7 @@ export async function exportReportToPdf(pageRefs: ReportPageRefs, client: Client
     throw new Error('Pages du rapport introuvables.')
   }
 
-  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' })
+  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true })
 
   await waitForPaint()
 
@@ -102,7 +109,7 @@ export async function exportReportToPdf(pageRefs: ReportPageRefs, client: Client
     await waitForImages(elements[i])
     const dataUrl = await captureElement(elements[i])
     if (i > 0) doc.addPage()
-    doc.addImage(dataUrl, 'PNG', 0, 0, A4_WIDTH_MM, A4_HEIGHT_MM)
+    doc.addImage(dataUrl, 'JPEG', 0, 0, A4_WIDTH_MM, A4_HEIGHT_MM)
   }
 
   doc.save(buildFileName(client))
