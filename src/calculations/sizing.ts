@@ -1,8 +1,21 @@
 import type { Orientation, Region } from '../types'
 
+/**
+ * Rendement régional retenu, en kWh produits par kWc installé et par an
+ * (toiture Sud, référence pour ORIENTATION_FACTOR.Sud = 1.0).
+ *
+ * AURA corrigé le 05/08/2026 : la valeur précédente (1400) surestimait la
+ * production de ~10 à 14% par rapport aux mesures PVGIS (JRC, toiture 30°,
+ * moyenne 2005-2020) sur les principales villes de la région, y compris
+ * Lyon (zone de chalandise déclarée de SPIRECO) :
+ *   Lyon 1265 · Clermont-Ferrand 1232 · Grenoble 1288 · Valence 1388
+ * Valeur retenue : moyenne arrondie de ces 4 points (≈1293 → 1300).
+ * PACA (1500) n'a pas été modifié : déjà cohérent avec PVGIS (≈1560 mesuré
+ * à Saint-Victoret), marge conservatrice existante conservée à l'identique.
+ */
 export const REGION_YIELD: Record<Region, number> = {
   PACA: 1500,
-  AURA: 1400,
+  AURA: 1300,
 }
 
 export const ORIENTATION_FACTOR: Record<Orientation, number> = {

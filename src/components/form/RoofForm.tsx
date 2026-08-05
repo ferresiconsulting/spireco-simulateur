@@ -10,7 +10,7 @@ interface Props {
 
 const REGIONS: { value: Region; label: string }[] = [
   { value: 'PACA', label: 'PACA (~1500 kWh/kWc/an)' },
-  { value: 'AURA', label: 'AURA (~1400 kWh/kWc/an)' },
+  { value: 'AURA', label: 'AURA (~1300 kWh/kWc/an)' },
 ]
 
 const ORIENTATIONS: { value: Orientation; label: string }[] = [
