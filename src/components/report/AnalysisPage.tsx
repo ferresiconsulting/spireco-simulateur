@@ -1,7 +1,9 @@
 import { forwardRef } from 'react'
 import type { CSSProperties } from 'react'
 import type { CalculationResult, ReportData } from '../../types'
-import { formatEuro, formatKwh, formatPercent } from '../../lib/numberInput'
+import { formatEuro, formatKwh, formatNumber, formatPercent } from '../../lib/numberInput'
+import ReportFooter from './ReportFooter'
+import CompassIcon from './CompassIcon'
 
 interface Props {
   data: ReportData
@@ -10,15 +12,26 @@ interface Props {
 }
 
 const BAR_HEIGHT = 110
+// Source : ADEME, Base Carbone — facteur d'émission moyen du mix électrique français (~56 gCO2/kWh).
+const CO2_FACTOR_KG_PER_KWH = 0.056
+// Équivalences pédagogiques, ordres de grandeur usuels (non spécifiques au dossier client) :
+// - ADEME, émissions moyennes du parc automobile roulant français (~193 gCO2/km, thermique, toutes générations).
+// - Absorption annuelle d'un arbre adulte en croissance : ~25 kg de CO2/an (estimation courante, variable selon l'essence et l'âge).
+const CAR_EMISSION_G_PER_KM = 193
+const TREE_ABSORPTION_KG_PER_YEAR = 25
 
 const AnalysisPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, style }, ref) => {
-  const { client, system, consumption, finance } = data
+  const { client, system, consumption, finance, roof } = data
   const { energy, hasConsumptionData, panelsCount } = calculation
   const annualConsumptionKwh = typeof consumption.annualConsumptionKwh === 'number' ? consumption.annualConsumptionKwh : 0
   const pricePerKwh = typeof consumption.pricePerKwh === 'number' ? consumption.pricePerKwh : 0
   const buybackRate = finance.buybackRateCents / 100
 
   const currentInvoice = hasConsumptionData ? annualConsumptionKwh * pricePerKwh : 0
+
+  const co2AvoidedKgPerYear = energy ? energy.production * CO2_FACTOR_KG_PER_KWH : 0
+  const carKmEquivalent = (co2AvoidedKgPerYear * 1000) / CAR_EMISSION_G_PER_KM
+  const treesEquivalent = co2AvoidedKgPerYear / TREE_ABSORPTION_KG_PER_YEAR
 
   let analysisText = ''
   if (energy) {
@@ -105,6 +118,13 @@ const AnalysisPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, sty
                 <span>Batterie</span>
                 <span className="info-row__value">{system.batteryKwh} kWh</span>
               </div>
+              <div className="info-row">
+                <span>Orientation toiture</span>
+                <span className="info-row__value info-row__value--icon">
+                  <CompassIcon orientation={roof.orientation} />
+                  {roof.orientation}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -121,6 +141,17 @@ const AnalysisPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, sty
               <div className="rate-card__value">{formatKwh(energy.importedWithBattery)}</div>
               <div className="rate-card__label">Reste importé (avec batterie)</div>
             </div>
+            <div className="rate-card">
+              <div className="rate-card__value">{formatNumber(co2AvoidedKgPerYear, 0)} kg</div>
+              <div className="rate-card__label">CO₂ évité par an</div>
+            </div>
+          </div>
+
+          <div className="callout callout--light" style={{ marginBottom: 16 }}>
+            Soit l'équivalent d'environ <strong>{formatNumber(carKmEquivalent, 0)} km parcourus en voiture</strong> ou
+            de <strong>{formatNumber(treesEquivalent, 0)} arbres</strong> dont l'absorption annuelle serait
+            nécessaire pour capter la même quantité de CO₂ — chaque année, sur toute la durée de vie de
+            l'installation.
           </div>
 
           <p className="analysis-text">{analysisText}</p>
@@ -182,6 +213,11 @@ const AnalysisPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, sty
           </table>
         </>
       )}
+
+      <ReportFooter
+        pageNumber={3}
+        note="Estimations basées sur votre consommation déclarée, un rendement de charge/décharge batterie de ~90 % et le facteur d'émission moyen du mix électrique français (ADEME, ~56 gCO₂/kWh). Équivalences à titre indicatif : ~193 gCO₂/km (ADEME, parc automobile thermique moyen), ~25 kg de CO₂ absorbés par an et par arbre adulte."
+      />
     </div>
   )
 })
