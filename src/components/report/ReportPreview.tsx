@@ -7,6 +7,7 @@ import ContextPage from './ContextPage'
 import AnalysisPage from './AnalysisPage'
 import RoofMapPage from './RoofMapPage'
 import SituationPage from './SituationPage'
+import EquipmentPage from './EquipmentPage'
 import CtaPage from './CtaPage'
 
 export interface ReportPageRefs {
@@ -15,6 +16,7 @@ export interface ReportPageRefs {
   analysis: RefObject<HTMLDivElement>
   roofmap: RefObject<HTMLDivElement>
   situation: RefObject<HTMLDivElement>
+  equipment: RefObject<HTMLDivElement>
   cta: RefObject<HTMLDivElement>
 }
 
@@ -71,7 +73,12 @@ export default function ReportPreview({ data, calculation, pageRefs, geocode, fo
       label: 'Page 5 — Votre situation',
       node: <SituationPage ref={pageRefs.situation} data={data} calculation={calculation} style={pageStyle} />,
     },
-    { key: 'cta', label: 'Page 6 — Prochaines étapes', node: <CtaPage ref={pageRefs.cta} style={pageStyle} /> },
+    {
+      key: 'equipment',
+      label: 'Page 6 — Équipements posés',
+      node: <EquipmentPage ref={pageRefs.equipment} data={data} calculation={calculation} style={pageStyle} />,
+    },
+    { key: 'cta', label: 'Page 7 — Prochaines étapes', node: <CtaPage ref={pageRefs.cta} style={pageStyle} /> },
   ]
 
   return (

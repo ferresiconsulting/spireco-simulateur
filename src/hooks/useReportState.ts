@@ -4,6 +4,7 @@ import type {
   ClientInfo,
   ConsumptionInfo,
   EnergyScenario,
+  EquipmentInfo,
   FinanceInfo,
   FinancialResult,
   RoofInfo,
@@ -69,6 +70,27 @@ const emptyFinance: FinanceInfo = {
   buybackRateCents: 1.1,
   electricityPriceIncrease: 5,
   panelDegradation: 0.5,
+  financingEnabled: false,
+  loanDurationYears: 15,
+  loanRateAnnualPercent: 4.5,
+}
+
+// Garanties pré-remplies à titre de valeurs usuelles du marché (produit
+// panneaux ~25 ans, onduleur/batterie ~10 ans) — à ajuster par le
+// commercial selon le matériel réellement posé sur ce dossier. Marques et
+// modèles laissés vides à dessein : mieux vaut un champ visiblement "à
+// compléter" dans le formulaire qu'une marque affichée par défaut dans un
+// rapport client qui ne correspondrait pas à ce qui a été posé.
+const emptyEquipment: EquipmentInfo = {
+  panelBrand: '',
+  panelModel: '',
+  panelWarrantyYears: 25,
+  inverterBrand: '',
+  inverterModel: '',
+  inverterWarrantyYears: 10,
+  batteryBrand: '',
+  batteryModel: '',
+  batteryWarrantyYears: 10,
 }
 
 export function useReportState() {
@@ -77,6 +99,7 @@ export function useReportState() {
   const [roof, setRoof] = useState<RoofInfo>({ ...emptyRoof })
   const [system, setSystem] = useState<SystemInfo>({ ...defaultSystem })
   const [finance, setFinance] = useState<FinanceInfo>({ ...emptyFinance })
+  const [equipment, setEquipment] = useState<EquipmentInfo>({ ...emptyEquipment })
 
   const regionYield = REGION_YIELD[roof.region]
   const orientationFactor = ORIENTATION_FACTOR[roof.orientation]
@@ -116,6 +139,9 @@ export function useReportState() {
   function updateFinance(patch: Partial<FinanceInfo>) {
     setFinance((prev) => ({ ...prev, ...patch }))
   }
+  function updateEquipment(patch: Partial<EquipmentInfo>) {
+    setEquipment((prev) => ({ ...prev, ...patch }))
+  }
 
   function resetAll() {
     setClient({ ...emptyClient, visitDate: todayISO() })
@@ -123,6 +149,7 @@ export function useReportState() {
     setRoof({ ...emptyRoof })
     setSystem({ ...defaultSystem })
     setFinance({ ...emptyFinance })
+    setEquipment({ ...emptyEquipment })
   }
 
   const maxKwcFromRoof = roof.roofSurface !== '' ? maxKwcFromRoofSurface(roof.roofSurface) : null
@@ -156,6 +183,9 @@ export function useReportState() {
         buybackRateCents: finance.buybackRateCents,
         electricityPriceIncreasePercent: finance.electricityPriceIncrease,
         panelDegradationPercent: finance.panelDegradation,
+        financingEnabled: finance.financingEnabled,
+        loanDurationYears: finance.loanDurationYears,
+        loanRateAnnualPercent: finance.loanRateAnnualPercent,
       })
     }
 
@@ -195,6 +225,7 @@ export function useReportState() {
     roof,
     system: { ...system, kitKwc: effectiveKitKwc, batteryKwh: effectiveBatteryKwh },
     finance,
+    equipment,
     calculation,
     updateClient,
     updateConsumption,
@@ -203,6 +234,7 @@ export function useReportState() {
     setBatteryKwh,
     updateSystem,
     updateFinance,
+    updateEquipment,
     resetAll,
   }
 }

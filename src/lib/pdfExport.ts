@@ -85,6 +85,7 @@ export async function exportReportToPdf(pageRefs: ReportPageRefs, client: Client
     pageRefs.analysis,
     pageRefs.roofmap,
     pageRefs.situation,
+    pageRefs.equipment,
     pageRefs.cta,
   ]
   const elements = orderedRefs.map((r) => r.current).filter((el): el is HTMLDivElement => el !== null)

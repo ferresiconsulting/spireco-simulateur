@@ -6,7 +6,7 @@ interface Props {
   light?: boolean
 }
 
-export default function ReportFooter({ pageNumber, totalPages = 6, note, compact = false, light = false }: Props) {
+export default function ReportFooter({ pageNumber, totalPages = 7, note, compact = false, light = false }: Props) {
   if (compact) {
     return (
       <div className={`report-footer report-footer--compact${light ? ' report-footer--light' : ''}`}>

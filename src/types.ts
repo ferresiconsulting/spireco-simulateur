@@ -41,6 +41,21 @@ export interface FinanceInfo {
   buybackRateCents: number
   electricityPriceIncrease: number
   panelDegradation: number
+  financingEnabled: boolean
+  loanDurationYears: number
+  loanRateAnnualPercent: number
+}
+
+export interface EquipmentInfo {
+  panelBrand: string
+  panelModel: string
+  panelWarrantyYears: number | ''
+  inverterBrand: string
+  inverterModel: string
+  inverterWarrantyYears: number | ''
+  batteryBrand: string
+  batteryModel: string
+  batteryWarrantyYears: number | ''
 }
 
 export interface ReportData {
@@ -49,6 +64,7 @@ export interface ReportData {
   roof: RoofInfo
   system: SystemInfo
   finance: FinanceInfo
+  equipment: EquipmentInfo
 }
 
 export interface YearProjection {
@@ -85,6 +101,7 @@ export interface FinancialResult {
   roiYears: number | null
   totalSaving20y: number
   netGain20y: number
+  monthlyPayment: number | null
 }
 
 export interface CalculationResult {

@@ -7,6 +7,7 @@ import ConsumptionForm from './components/form/ConsumptionForm'
 import RoofForm from './components/form/RoofForm'
 import SystemForm from './components/form/SystemForm'
 import FinanceForm from './components/form/FinanceForm'
+import EquipmentForm from './components/form/EquipmentForm'
 import ReportPreview from './components/report/ReportPreview'
 import type { ReportPageRefs } from './components/report/ReportPreview'
 import { exportReportToPdf } from './lib/pdfExport'
@@ -21,6 +22,7 @@ export default function App() {
     roof,
     system,
     finance,
+    equipment,
     calculation,
     updateClient,
     updateConsumption,
@@ -29,6 +31,7 @@ export default function App() {
     setBatteryKwh,
     updateSystem,
     updateFinance,
+    updateEquipment,
     resetAll,
   } = useReportState()
 
@@ -41,10 +44,11 @@ export default function App() {
     analysis: useRef<HTMLDivElement>(null),
     roofmap: useRef<HTMLDivElement>(null),
     situation: useRef<HTMLDivElement>(null),
+    equipment: useRef<HTMLDivElement>(null),
     cta: useRef<HTMLDivElement>(null),
   }
 
-  const reportData = { client, consumption, roof, system, finance }
+  const reportData = { client, consumption, roof, system, finance, equipment }
 
   async function handleGeneratePdf() {
     // flushSync forces the unscaled (forExport) layout to commit to the DOM
@@ -89,6 +93,7 @@ export default function App() {
         />
         <SystemForm system={system} onKitChange={setKitKwc} onBatteryChange={setBatteryKwh} onSystemChange={updateSystem} />
         <FinanceForm finance={finance} onChange={updateFinance} />
+        <EquipmentForm equipment={equipment} batteryKwh={system.batteryKwh} onChange={updateEquipment} />
 
         <div className="actions-bar">
           <button className="btn btn-secondary" onClick={handleReset} disabled={isExporting}>

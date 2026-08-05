@@ -930,3 +930,72 @@
   align-items: center;
   gap: 8px;
 }
+
+/* ---------- Page: Équipements posés ---------- */
+
+.equipment-page {
+  padding: 40px 48px;
+}
+
+.equipment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0 20px;
+}
+
+.equipment-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  background: var(--bg-soft);
+}
+
+.equipment-card__label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--orange);
+  margin-bottom: 4px;
+}
+
+.equipment-card__brand {
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.equipment-card__tbd {
+  font-style: italic;
+  color: var(--slate);
+  font-size: 13px;
+}
+
+.equipment-card__detail {
+  font-size: 12px;
+  color: var(--slate);
+  margin-top: 2px;
+}
+
+.equipment-card__warranty {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.equipment-card__warranty-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+.equipment-card__warranty-label {
+  font-size: 10.5px;
+  color: var(--slate);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

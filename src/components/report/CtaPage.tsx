@@ -64,7 +64,7 @@ const CtaPage = forwardRef<HTMLDivElement, Props>(({ style }, ref) => {
         </div>
       </div>
 
-      <ReportFooter pageNumber={6} compact />
+      <ReportFooter pageNumber={7} compact />
     </div>
   )
 })
