@@ -39,7 +39,11 @@ export default function ReportPreview({ data, calculation, pageRefs, forExport =
 
   const pages = [
     { key: 'cover', label: 'Page 1 — Couverture', node: <CoverPage ref={pageRefs.cover} data={data} style={pageStyle} /> },
-    { key: 'context', label: 'Page 2 — Le contexte 2026', node: <ContextPage ref={pageRefs.context} style={pageStyle} /> },
+    {
+      key: 'context',
+      label: 'Page 2 — Le contexte 2026',
+      node: <ContextPage ref={pageRefs.context} data={data} calculation={calculation} style={pageStyle} />,
+    },
     {
       key: 'analysis',
       label: 'Page 3 — Analyse & système recommandé',
