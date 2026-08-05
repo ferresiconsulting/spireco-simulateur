@@ -1,69 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import type { Coordinates, GeocodeStatus } from '../../hooks/useGeocode'
 
 interface Props {
-  address: string
-  postalCode: string
-  city: string
+  coords: Coordinates | null
+  status: GeocodeStatus
 }
 
-interface Coordinates {
-  lat: number
-  lon: number
-}
-
-const GEOCODE_URL = 'https://nominatim.openstreetmap.org/search'
-
-export default function AddressPreview({ address, postalCode, city }: Props) {
-  const fullAddress = [address.trim(), postalCode.trim(), city.trim()].filter(Boolean).join(', ')
-  const isComplete = Boolean(address.trim() && postalCode.trim() && city.trim())
-  const debouncedAddress = useDebouncedValue(isComplete ? fullAddress : '', 900)
-
-  const [coords, setCoords] = useState<Coordinates | null>(null)
-  const [status, setStatus] = useState<'idle' | 'loading' | 'found' | 'not-found' | 'error'>('idle')
-
+// Le géocodage (useGeocode) est piloté depuis App.tsx et partagé avec
+// RoofMapPage — un seul appel Nominatim par adresse, pas un par consommateur.
+export default function AddressPreview({ coords, status }: Props) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.CircleMarker | null>(null)
-
-  useEffect(() => {
-    if (!debouncedAddress) {
-      setCoords(null)
-      setStatus('idle')
-      return
-    }
-
-    const controller = new AbortController()
-    setStatus('loading')
-
-    const params = new URLSearchParams({
-      format: 'json',
-      q: debouncedAddress,
-      limit: '1',
-      countrycodes: 'fr',
-    })
-
-    fetch(`${GEOCODE_URL}?${params.toString()}`, { signal: controller.signal })
-      .then((res) => res.json())
-      .then((results: Array<{ lat: string; lon: string }>) => {
-        if (results.length === 0) {
-          setCoords(null)
-          setStatus('not-found')
-          return
-        }
-        setCoords({ lat: parseFloat(results[0].lat), lon: parseFloat(results[0].lon) })
-        setStatus('found')
-      })
-      .catch((err) => {
-        if (err.name === 'AbortError') return
-        setCoords(null)
-        setStatus('error')
-      })
-
-    return () => controller.abort()
-  }, [debouncedAddress])
 
   // The map container only stays mounted while status === 'found' (see JSX
   // below); once it unmounts, the Leaflet instance bound to it is no longer

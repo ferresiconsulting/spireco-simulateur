@@ -1,9 +1,11 @@
 import type { RefObject } from 'react'
 import type { CalculationResult, ReportData } from '../../types'
+import type { Coordinates, GeocodeStatus } from '../../hooks/useGeocode'
 import { useElementWidth } from '../../hooks/useElementWidth'
 import CoverPage from './CoverPage'
 import ContextPage from './ContextPage'
 import AnalysisPage from './AnalysisPage'
+import RoofMapPage from './RoofMapPage'
 import SituationPage from './SituationPage'
 import CtaPage from './CtaPage'
 
@@ -11,6 +13,7 @@ export interface ReportPageRefs {
   cover: RefObject<HTMLDivElement>
   context: RefObject<HTMLDivElement>
   analysis: RefObject<HTMLDivElement>
+  roofmap: RefObject<HTMLDivElement>
   situation: RefObject<HTMLDivElement>
   cta: RefObject<HTMLDivElement>
 }
@@ -19,13 +22,14 @@ interface Props {
   data: ReportData
   calculation: CalculationResult
   pageRefs: ReportPageRefs
+  geocode: { coords: Coordinates | null; status: GeocodeStatus }
   forExport?: boolean
 }
 
 const A4_WIDTH = 794
 const A4_HEIGHT = 1123
 
-export default function ReportPreview({ data, calculation, pageRefs, forExport = false }: Props) {
+export default function ReportPreview({ data, calculation, pageRefs, geocode, forExport = false }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
   const DESKTOP_MAX_SCALE = 0.7
   const previewScale = width > 0 ? Math.min(DESKTOP_MAX_SCALE, width / A4_WIDTH) : DESKTOP_MAX_SCALE
@@ -50,11 +54,24 @@ export default function ReportPreview({ data, calculation, pageRefs, forExport =
       node: <AnalysisPage ref={pageRefs.analysis} data={data} calculation={calculation} style={pageStyle} />,
     },
     {
+      key: 'roofmap',
+      label: 'Page 4 — Votre toiture',
+      node: (
+        <RoofMapPage
+          ref={pageRefs.roofmap}
+          data={data}
+          coords={geocode.coords}
+          geocodeStatus={geocode.status}
+          style={pageStyle}
+        />
+      ),
+    },
+    {
       key: 'situation',
-      label: 'Page 4 — Votre situation',
+      label: 'Page 5 — Votre situation',
       node: <SituationPage ref={pageRefs.situation} data={data} calculation={calculation} style={pageStyle} />,
     },
-    { key: 'cta', label: 'Page 5 — Prochaines étapes', node: <CtaPage ref={pageRefs.cta} style={pageStyle} /> },
+    { key: 'cta', label: 'Page 6 — Prochaines étapes', node: <CtaPage ref={pageRefs.cta} style={pageStyle} /> },
   ]
 
   return (

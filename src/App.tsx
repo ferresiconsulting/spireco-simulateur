@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useReportState } from './hooks/useReportState'
+import { useGeocode } from './hooks/useGeocode'
 import ClientForm from './components/form/ClientForm'
 import ConsumptionForm from './components/form/ConsumptionForm'
 import RoofForm from './components/form/RoofForm'
@@ -32,11 +33,13 @@ export default function App() {
   } = useReportState()
 
   const [isExporting, setIsExporting] = useState(false)
+  const geocode = useGeocode(client.address, client.postalCode, client.city)
 
   const pageRefs: ReportPageRefs = {
     cover: useRef<HTMLDivElement>(null),
     context: useRef<HTMLDivElement>(null),
     analysis: useRef<HTMLDivElement>(null),
+    roofmap: useRef<HTMLDivElement>(null),
     situation: useRef<HTMLDivElement>(null),
     cta: useRef<HTMLDivElement>(null),
   }
@@ -76,7 +79,7 @@ export default function App() {
       </header>
 
       <div className="form-panel">
-        <ClientForm client={client} onChange={updateClient} />
+        <ClientForm client={client} onChange={updateClient} geocode={geocode} />
         <ConsumptionForm consumption={consumption} onChange={updateConsumption} />
         <RoofForm
           roof={roof}
@@ -98,7 +101,13 @@ export default function App() {
       </div>
 
       <div className="preview-panel">
-        <ReportPreview data={reportData} calculation={calculation} pageRefs={pageRefs} forExport={isExporting} />
+        <ReportPreview
+          data={reportData}
+          calculation={calculation}
+          pageRefs={pageRefs}
+          geocode={geocode}
+          forExport={isExporting}
+        />
       </div>
     </div>
   )

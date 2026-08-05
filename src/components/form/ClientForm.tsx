@@ -1,12 +1,14 @@
 import type { ClientInfo } from '../../types'
+import type { Coordinates, GeocodeStatus } from '../../hooks/useGeocode'
 import AddressPreview from './AddressPreview'
 
 interface Props {
   client: ClientInfo
   onChange: (patch: Partial<ClientInfo>) => void
+  geocode: { coords: Coordinates | null; status: GeocodeStatus }
 }
 
-export default function ClientForm({ client, onChange }: Props) {
+export default function ClientForm({ client, onChange, geocode }: Props) {
   return (
     <section className="form-section">
       <h2 className="form-section__title">
@@ -50,7 +52,7 @@ export default function ClientForm({ client, onChange }: Props) {
           <input value={client.salesRep} onChange={(e) => onChange({ salesRep: e.target.value })} placeholder="Nom du commercial" />
         </div>
       </div>
-      <AddressPreview address={client.address} postalCode={client.postalCode} city={client.city} />
+      <AddressPreview coords={geocode.coords} status={geocode.status} />
     </section>
   )
 }

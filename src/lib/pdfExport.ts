@@ -17,6 +17,34 @@ function waitForPaint(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 50))
 }
 
+const IMAGE_LOAD_TIMEOUT_MS = 4000
+
+// Waits for every <img> inside `el` (e.g. the roof satellite mosaic) to
+// finish loading before html2canvas captures the page — otherwise the tile
+// images race the capture and the page comes out blank/grey in the
+// exported PDF, even though it looks fine on screen (network-loaded images
+// paint asynchronously; the preview tab just gives them more time).
+// Bounded by a timeout so one slow/broken tile can't hang PDF generation —
+// worst case that single page prints with a gap rather than never finishing.
+function waitForImages(el: HTMLElement): Promise<void> {
+  const images = Array.from(el.querySelectorAll('img'))
+  const pending = images.filter((img) => !img.complete)
+  if (pending.length === 0) return Promise.resolve()
+
+  return Promise.race([
+    Promise.all(
+      pending.map(
+        (img) =>
+          new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true })
+            img.addEventListener('error', () => resolve(), { once: true })
+          })
+      )
+    ).then(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, IMAGE_LOAD_TIMEOUT_MS)),
+  ])
+}
+
 async function captureElement(el: HTMLDivElement): Promise<string> {
   // The caller is responsible for making sure `el` is already laid out
   // unscaled (forExport) before this runs — see ReportPreview's `forExport`
@@ -51,7 +79,14 @@ function buildFileName(client: ClientInfo): string {
 }
 
 export async function exportReportToPdf(pageRefs: ReportPageRefs, client: ClientInfo): Promise<void> {
-  const orderedRefs = [pageRefs.cover, pageRefs.context, pageRefs.analysis, pageRefs.situation, pageRefs.cta]
+  const orderedRefs = [
+    pageRefs.cover,
+    pageRefs.context,
+    pageRefs.analysis,
+    pageRefs.roofmap,
+    pageRefs.situation,
+    pageRefs.cta,
+  ]
   const elements = orderedRefs.map((r) => r.current).filter((el): el is HTMLDivElement => el !== null)
 
   if (elements.length === 0) {
@@ -63,6 +98,7 @@ export async function exportReportToPdf(pageRefs: ReportPageRefs, client: Client
   await waitForPaint()
 
   for (let i = 0; i < elements.length; i++) {
+    await waitForImages(elements[i])
     const dataUrl = await captureElement(elements[i])
     if (i > 0) doc.addPage()
     doc.addImage(dataUrl, 'PNG', 0, 0, A4_WIDTH_MM, A4_HEIGHT_MM)

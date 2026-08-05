@@ -1,9 +1,12 @@
 import { forwardRef } from 'react'
 import type { CSSProperties } from 'react'
+import ReportFooter from './ReportFooter'
 
 interface Props {
   style?: CSSProperties
 }
+
+const CERTIFICATIONS = ['RGE QualiPV', 'Garantie 20 ans', 'Assurance décennale']
 
 const CtaPage = forwardRef<HTMLDivElement, Props>(({ style }, ref) => {
   return (
@@ -34,6 +37,15 @@ const CtaPage = forwardRef<HTMLDivElement, Props>(({ style }, ref) => {
         </div>
       </div>
 
+      {/* TODO: à valider avant diffusion — remplacer par les certifications/garanties réellement détenues par SPIRECO. */}
+      <div className="cert-row">
+        {CERTIFICATIONS.map((cert) => (
+          <div className="cert-badge" key={cert}>
+            {cert}
+          </div>
+        ))}
+      </div>
+
       <div className="agreement-box">
         <div className="agreement-box__title">Bon pour accord</div>
         <div className="agreement-check">
@@ -51,6 +63,8 @@ const CtaPage = forwardRef<HTMLDivElement, Props>(({ style }, ref) => {
           </div>
         </div>
       </div>
+
+      <ReportFooter pageNumber={6} compact />
     </div>
   )
 })

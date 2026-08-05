@@ -269,7 +269,7 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
       )}
 
       <ReportFooter
-        pageNumber={4}
+        pageNumber={5}
         note={
           financial?.monthlyPayment !== null && financial?.monthlyPayment !== undefined
             ? `Projection sur 20 ans basée sur une hausse du prix de l'électricité et une dégradation des panneaux définies dans le formulaire. *Mensualité indicative sur ${data.finance.loanDurationYears} ans à ${data.finance.loanRateAnnualPercent} % — simulation non contractuelle, hors conditions d'octroi.`
