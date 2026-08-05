@@ -49,7 +49,7 @@ export default function EquipmentForm({ equipment, batteryKwh, onChange }: Props
           <input
             value={equipment.inverterBrand}
             onChange={(e) => onChange({ inverterBrand: e.target.value })}
-            placeholder="ex. Huawei"
+            placeholder="ex. SolarEdge"
           />
         </div>
         <div className="field">
