@@ -62,9 +62,9 @@
 
 .callout {
   border-radius: 8px;
-  padding: 16px 18px;
+  padding: 12px 16px;
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .callout--light {
@@ -105,12 +105,12 @@
   background: var(--navy);
   color: var(--white);
   text-align: left;
-  padding: 7px 12px;
+  padding: 5px 12px;
   font-weight: 700;
 }
 
 .report-table td {
-  padding: 7px 12px;
+  padding: 5px 12px;
   border-bottom: 1px solid var(--border);
   color: var(--navy);
 }
@@ -612,13 +612,13 @@
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .dash-card {
   border-radius: 8px;
-  padding: 14px 16px;
+  padding: 10px 14px;
   background: var(--bg-soft);
   border: 1px solid var(--border);
 }
@@ -653,19 +653,19 @@
 }
 
 .dash-card__value {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--navy);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .dash-card--orange .dash-card__value {
   color: var(--orange);
-  font-size: 26px;
+  font-size: 21px;
 }
 
 .finance-chart-wrap {
-  margin: 10px 0 4px;
+  margin: 6px 0 2px;
 }
 
 .cost-compare {
@@ -712,8 +712,8 @@
 .finance-final-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 4px;
 }
 
 /* ---------- Page 5: CTA ---------- */

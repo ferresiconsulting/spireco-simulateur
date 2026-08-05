@@ -12,11 +12,11 @@ interface Props {
 }
 
 const CHART_W = 680
-const CHART_H = 210
+const CHART_H = 155
 const PAD_L = 46
 const PAD_R = 16
 const PAD_T = 14
-const PAD_B = 28
+const PAD_B = 24
 const PLOT_W = CHART_W - PAD_L - PAD_R
 const PLOT_H = CHART_H - PAD_T - PAD_B
 
@@ -38,16 +38,6 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
         subsidies: data.finance.subsidies,
       })
     : null
-
-  let costCompare: { withoutPV: number; withPV: number } | null = null
-  if (financial) {
-    const totalWithoutPV = financial.projection.reduce((sum, p) => sum + p.invoiceWithoutPV, 0)
-    const totalPaidToGrid = financial.projection.reduce(
-      (sum, p) => sum + Math.max(0, p.invoiceWithoutPV - p.yearlySaving),
-      0
-    )
-    costCompare = { withoutPV: totalWithoutPV, withPV: financial.installationCost + totalPaidToGrid }
-  }
 
   let chartSvg: JSX.Element | null = null
   if (financial) {
@@ -200,41 +190,12 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
                 </tbody>
               </table>
               <p className="context-block__note">
-                Taux de TVA appliqués à titre indicatif (10% jusqu'à 3 kWc, 20% au-delà pour le kit ; 20% pour la
-                batterie) — à valider avec votre service comptable avant diffusion.
+                TVA indicative : 10% ≤3 kWc / 20% au-delà (kit), 20% (batterie) — à valider avant diffusion.
               </p>
             </>
           )}
 
           <div className="finance-chart-wrap">{chartSvg}</div>
-
-          {costCompare && (
-            <div className="cost-compare">
-              <div className="cost-compare__col">
-                <div className="cost-compare__value">{formatEuro(costCompare.withoutPV)}</div>
-                <div className="cost-compare__bar-track">
-                  <div
-                    className="cost-compare__bar"
-                    style={{ height: 44, background: 'var(--blue-seg)' }}
-                  />
-                </div>
-                <div className="cost-compare__label">Dépense totale sans PV (20 ans)</div>
-              </div>
-              <div className="cost-compare__col">
-                <div className="cost-compare__value">{formatEuro(costCompare.withPV)}</div>
-                <div className="cost-compare__bar-track">
-                  <div
-                    className="cost-compare__bar"
-                    style={{
-                      height: Math.max(6, (costCompare.withPV / costCompare.withoutPV) * 44),
-                      background: 'var(--green)',
-                    }}
-                  />
-                </div>
-                <div className="cost-compare__label">Dépense totale avec PV, investissement inclus (20 ans)</div>
-              </div>
-            </div>
-          )}
 
           <table className="report-table">
             <thead>
