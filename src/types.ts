@@ -46,10 +46,13 @@ export interface FinanceInfo {
   loanRateAnnualPercent: number
 }
 
+export type InverterType = 'central' | 'micro'
+
 export interface EquipmentInfo {
   panelBrand: string
   panelModel: string
   panelWarrantyYears: number | ''
+  inverterType: InverterType
   inverterBrand: string
   inverterModel: string
   inverterWarrantyYears: number | ''

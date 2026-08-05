@@ -34,10 +34,13 @@ const EquipmentPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
     },
     {
       key: 'inverter',
-      label: 'Onduleur / micro-onduleur',
+      label: equipment.inverterType === 'micro' ? 'Micro-onduleurs' : 'Onduleur central',
       brand: equipment.inverterBrand,
       model: equipment.inverterModel,
-      detail: 'Conversion du courant continu (DC) en courant alternatif (AC)',
+      detail:
+        equipment.inverterType === 'micro'
+          ? `${panelsCount} micro-onduleurs (1 par panneau) — conversion DC/AC au plus près de chaque panneau`
+          : `Onduleur central, dimensionné pour ${system.kitKwc} kWc — conversion du courant continu (DC) en courant alternatif (AC)`,
       warrantyYears: equipment.inverterWarrantyYears,
     },
   ]

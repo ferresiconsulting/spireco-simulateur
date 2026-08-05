@@ -75,21 +75,22 @@ const emptyFinance: FinanceInfo = {
   loanRateAnnualPercent: 4.5,
 }
 
-// Panneaux et batterie : matériel standard SPIRECO (confirmé par le
-// commercial le 05/08/2026), pré-rempli par défaut mais modifiable en RDV
-// si un dossier utilise autre chose. Onduleur laissé vide à dessein : pas
-// de marque confirmée à ce jour — mieux vaut un champ visiblement "à
-// compléter" qu'une valeur devinée affichée dans un rapport client.
+// Panneaux, onduleur et batterie : matériel standard SPIRECO (confirmé par
+// le commercial le 05/08/2026), pré-rempli par défaut mais modifiable en
+// RDV si un dossier utilise autre chose (cf. INVERTER_PRESETS dans
+// EquipmentForm.tsx pour basculer rapidement sur un micro-onduleur
+// Enphase/APsystems quand ce n'est pas du Huawei).
 // Panneaux : MaviWatt 500 (réf. MW500M10RT-B60HBT), N-Type biverre/
 // bifacial, 30 ans garantie produit ET performance — source fiche
 // technique constructeur (MAVISUN, DOC PV 500 MAVIWATT.pdf, fournie le
-// 05/08/2026). Batterie et onduleur : garantie usuelle du marché (~10 ans),
+// 05/08/2026). Onduleur/batterie : garantie usuelle du marché (~10 ans),
 // à ajuster selon la fiche technique réelle si elle diffère.
 const emptyEquipment: EquipmentInfo = {
   panelBrand: 'Maviwatt',
   panelModel: 'MW500M10RT-B60HBT',
   panelWarrantyYears: 30,
-  inverterBrand: '',
+  inverterType: 'central',
+  inverterBrand: 'Huawei',
   inverterModel: '',
   inverterWarrantyYears: 10,
   batteryBrand: 'Huawei',
