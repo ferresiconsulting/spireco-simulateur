@@ -11,6 +11,7 @@ export interface ClientInfo {
   email: string
   visitDate: string
   salesRep: string
+  pdlNumber: string
 }
 
 export interface ConsumptionInfo {
@@ -25,11 +26,25 @@ export interface RoofInfo {
   roofSurface: number | ''
 }
 
+export type BatteryMode = 'aucune' | 'physique' | 'virtuelle'
+
 export interface SystemInfo {
   kitKwc: number
   batteryKwh: number
   kitAuto: boolean
   batteryAuto: boolean
+  batteryMode: BatteryMode
+  // Client équipé de panneaux avant le RDV : kitKwc représente alors la
+  // puissance déjà installée (pas un kit à vendre), le kit PV sort de
+  // l'investissement chiffré, et les économies affichées ne reflètent que
+  // l'apport de la batterie par rapport à la situation actuelle du client.
+  hasExistingPv: boolean
+  // Kit existant trop petit pour dégager du surplus (cf.
+  // suggestAdditionalKitKwc) : puissance à ajouter proposée en complément,
+  // pour comparer dans le rapport "batterie seule" vs "batterie + panneaux
+  // en plus". Ignoré si hasExistingPv est faux ou si la valeur est à 0.
+  additionalKitKwc: number
+  additionalKitAuto: boolean
   heatPump: boolean
   hotWaterThermo: boolean
 }
@@ -37,13 +52,29 @@ export interface SystemInfo {
 export interface FinanceInfo {
   kitInstalledPrice: number | ''
   batteryInstalledPrice: number | ''
+  batteryVirtualMonthlyFee: number
+  // Aides liées au kit PV neuf (prime autoconsommation, etc.) — non
+  // applicables quand system.hasExistingPv est vrai.
   subsidies: number
+  // Aide dédiée à l'ajout d'une batterie seule (aide régionale stockage,
+  // etc.) — distincte de `subsidies` pour ne pas mélanger les deux dans le
+  // rapport, utilisée à la place de `subsidies` quand hasExistingPv est vrai.
+  batterySubsidies: number
+  // Prix et aide du kit complémentaire (panneaux en plus) proposé en option
+  // quand le kit existant est trop petit pour dégager du surplus — cf.
+  // system.additionalKitKwc. Ignorés tant que cette puissance est à 0.
+  additionalKitInstalledPrice: number | ''
+  additionalKitSubsidies: number
   buybackRateCents: number
   electricityPriceIncrease: number
   panelDegradation: number
   financingEnabled: boolean
   loanDurationYears: number
   loanRateAnnualPercent: number
+  heatPumpCurrentAnnualCost: number | ''
+  heatPumpSavingsPercent: number
+  hotWaterCurrentAnnualCost: number | ''
+  hotWaterSavingsPercent: number
 }
 
 export type InverterType = 'central' | 'micro'
@@ -99,6 +130,8 @@ export interface FinancialResult {
   currentInvoice: number
   installationCost: number
   year1Saving: number
+  annualServiceFee: number
+  equipmentYear1Saving: number
   newInvoice: number
   projection: YearProjection[]
   roiYears: number | null
@@ -119,4 +152,13 @@ export interface CalculationResult {
   panelsCount: number
   hasConsumptionData: boolean
   hasFinanceData: boolean
+  // Comparatif "et si on ajoutait des panneaux" — uniquement pertinent pour
+  // un client déjà équipé (system.hasExistingPv) dont le kit ne couvre pas
+  // sa demande de jour. suggestedAdditionalKitKwc reste calculé même à 0
+  // (kit déjà suffisant) ; les scénarios *WithExtraPanels sont nuls tant que
+  // additionalKitKwc est à 0 ou que les données nécessaires manquent.
+  suggestedAdditionalKitKwc: number
+  energyWithExtraPanels: EnergyScenario | null
+  financialWithExtraPanels: FinancialResult | null
+  hasExtraPanelsFinanceData: boolean
 }

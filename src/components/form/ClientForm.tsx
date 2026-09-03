@@ -51,6 +51,15 @@ export default function ClientForm({ client, onChange, geocode }: Props) {
           <label>Commercial</label>
           <input value={client.salesRep} onChange={(e) => onChange({ salesRep: e.target.value })} placeholder="Nom du commercial" />
         </div>
+        <div className="field">
+          <label>N° PDL (Point de Livraison)</label>
+          <input
+            value={client.pdlNumber}
+            onChange={(e) => onChange({ pdlNumber: e.target.value })}
+            placeholder="14 chiffres, sur la facture ou le compteur Linky"
+            maxLength={14}
+          />
+        </div>
       </div>
       <AddressPreview coords={geocode.coords} status={geocode.status} />
     </section>

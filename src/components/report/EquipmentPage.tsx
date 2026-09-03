@@ -23,29 +23,31 @@ const EquipmentPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
   const { equipment, system } = data
   const { panelsCount } = calculation
 
-  const rows: EquipmentRow[] = [
-    {
-      key: 'panels',
-      label: 'Panneaux photovoltaïques',
-      brand: equipment.panelBrand,
-      model: equipment.panelModel,
-      detail: `${panelsCount} × ${PANEL_WATTAGE_WC} Wc (${system.kitKwc} kWc)`,
-      warrantyYears: equipment.panelWarrantyYears,
-    },
-    {
-      key: 'inverter',
-      label: equipment.inverterType === 'micro' ? 'Micro-onduleurs' : 'Onduleur central',
-      brand: equipment.inverterBrand,
-      model: equipment.inverterModel,
-      detail:
-        equipment.inverterType === 'micro'
-          ? `${panelsCount} micro-onduleurs (1 par panneau) — conversion DC/AC au plus près de chaque panneau`
-          : `Onduleur central, dimensionné pour ${system.kitKwc} kWc — conversion du courant continu (DC) en courant alternatif (AC)`,
-      warrantyYears: equipment.inverterWarrantyYears,
-    },
-  ]
+  const rows: EquipmentRow[] = system.hasExistingPv
+    ? []
+    : [
+        {
+          key: 'panels',
+          label: 'Panneaux photovoltaïques',
+          brand: equipment.panelBrand,
+          model: equipment.panelModel,
+          detail: `${panelsCount} × ${PANEL_WATTAGE_WC} Wc (${system.kitKwc} kWc)`,
+          warrantyYears: equipment.panelWarrantyYears,
+        },
+        {
+          key: 'inverter',
+          label: equipment.inverterType === 'micro' ? 'Micro-onduleurs' : 'Onduleur central',
+          brand: equipment.inverterBrand,
+          model: equipment.inverterModel,
+          detail:
+            equipment.inverterType === 'micro'
+              ? `${panelsCount} micro-onduleurs (1 par panneau) — conversion DC/AC au plus près de chaque panneau`
+              : `Onduleur central, dimensionné pour ${system.kitKwc} kWc — conversion du courant continu (DC) en courant alternatif (AC)`,
+          warrantyYears: equipment.inverterWarrantyYears,
+        },
+      ]
 
-  if (system.batteryKwh > 0) {
+  if (system.batteryMode === 'physique') {
     rows.push({
       key: 'battery',
       label: 'Batterie de stockage',
@@ -63,7 +65,9 @@ const EquipmentPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
         Le matériel de votre installation
       </h2>
       <p className="section-subtitle">
-        Nous choisissons des équipements du marché pour leurs performances et leurs garanties.
+        {system.hasExistingPv
+          ? 'Panneaux et onduleur déjà en place ne sont pas repris ici — seule la batterie ajoutée fait l\'objet de cette offre.'
+          : 'Nous choisissons des équipements du marché pour leurs performances et leurs garanties.'}
       </p>
 
       <div className="equipment-list">
@@ -93,6 +97,20 @@ const EquipmentPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
           </div>
         ))}
       </div>
+
+      {system.batteryMode === 'virtuelle' && (
+        <div className="callout callout--light" style={{ marginTop: 4 }}>
+          <strong>Batterie virtuelle :</strong> aucun matériel supplémentaire posé — le surplus produit est crédité
+          chez le fournisseur d'énergie via un abonnement mensuel, puis réutilisé plus tard.
+        </div>
+      )}
+
+      {system.hasExistingPv && system.batteryMode === 'physique' && (
+        <div className="callout callout--light" style={{ marginTop: 4 }}>
+          <strong>Compatibilité à vérifier :</strong> selon l'onduleur déjà en place, l'ajout d'une batterie physique
+          peut nécessiter un onduleur hybride ou un module de couplage AC — à confirmer avant chiffrage définitif.
+        </div>
+      )}
 
       <div className="callout callout--light" style={{ marginTop: 4 }}>
         <strong>Recyclage :</strong> les panneaux solaires en fin de vie sont récupérés et recyclés gratuitement par

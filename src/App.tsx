@@ -8,6 +8,7 @@ import RoofForm from './components/form/RoofForm'
 import SystemForm from './components/form/SystemForm'
 import FinanceForm from './components/form/FinanceForm'
 import EquipmentForm from './components/form/EquipmentForm'
+import DossierManager from './components/form/DossierManager'
 import ReportPreview from './components/report/ReportPreview'
 import type { ReportPageRefs } from './components/report/ReportPreview'
 import { exportReportToPdf } from './lib/pdfExport'
@@ -29,13 +30,18 @@ export default function App() {
     updateRoof,
     setKitKwc,
     setBatteryKwh,
+    setBatteryMode,
+    setHasExistingPv,
+    setAdditionalKitKwc,
     updateSystem,
     updateFinance,
     updateEquipment,
     resetAll,
+    loadDossier,
   } = useReportState()
 
   const [isExporting, setIsExporting] = useState(false)
+  const [currentDossierId, setCurrentDossierId] = useState<string | null>(null)
   const geocode = useGeocode(client.address, client.postalCode, client.city)
 
   const pageRefs: ReportPageRefs = {
@@ -67,6 +73,7 @@ export default function App() {
   function handleReset() {
     if (window.confirm('Réinitialiser toutes les données saisies pour ce client ?')) {
       resetAll()
+      setCurrentDossierId(null)
     }
   }
 
@@ -83,17 +90,51 @@ export default function App() {
       </header>
 
       <div className="form-panel">
+        <DossierManager
+          data={reportData}
+          currentId={currentDossierId}
+          onSaved={(id) => setCurrentDossierId(id)}
+          onLoad={(data, id) => {
+            loadDossier(data)
+            setCurrentDossierId(id)
+          }}
+        />
         <ClientForm client={client} onChange={updateClient} geocode={geocode} />
-        <ConsumptionForm consumption={consumption} onChange={updateConsumption} />
+        <ConsumptionForm
+          consumption={consumption}
+          hasExistingPv={system.hasExistingPv}
+          onHasExistingPvChange={setHasExistingPv}
+          onChange={updateConsumption}
+        />
         <RoofForm
           roof={roof}
           onChange={updateRoof}
           roofExceeded={calculation.roofExceeded}
           maxKwc={calculation.maxKwcFromRoofSurface}
         />
-        <SystemForm system={system} onKitChange={setKitKwc} onBatteryChange={setBatteryKwh} onSystemChange={updateSystem} />
-        <FinanceForm finance={finance} onChange={updateFinance} />
-        <EquipmentForm equipment={equipment} batteryKwh={system.batteryKwh} onChange={updateEquipment} />
+        <SystemForm
+          system={system}
+          onKitChange={setKitKwc}
+          onBatteryChange={setBatteryKwh}
+          onBatteryModeChange={setBatteryMode}
+          onAdditionalKitChange={setAdditionalKitKwc}
+          onSystemChange={updateSystem}
+        />
+        <FinanceForm
+          finance={finance}
+          batteryMode={system.batteryMode}
+          hasExistingPv={system.hasExistingPv}
+          additionalKitKwc={system.additionalKitKwc}
+          heatPump={system.heatPump}
+          hotWaterThermo={system.hotWaterThermo}
+          onChange={updateFinance}
+        />
+        <EquipmentForm
+          equipment={equipment}
+          batteryMode={system.batteryMode}
+          hasExistingPv={system.hasExistingPv}
+          onChange={updateEquipment}
+        />
 
         <div className="actions-bar">
           <button className="btn btn-secondary" onClick={handleReset} disabled={isExporting}>

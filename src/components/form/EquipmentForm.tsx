@@ -1,9 +1,10 @@
-import type { EquipmentInfo, InverterType } from '../../types'
+import type { BatteryMode, EquipmentInfo, InverterType } from '../../types'
 import { parseOptionalNumber } from '../../lib/numberInput'
 
 interface Props {
   equipment: EquipmentInfo
-  batteryKwh: number
+  batteryMode: BatteryMode
+  hasExistingPv: boolean
   onChange: (patch: Partial<EquipmentInfo>) => void
 }
 
@@ -17,105 +18,111 @@ const INVERTER_PRESETS: { label: string; brand: string; type: InverterType; warr
   { label: 'APsystems (micro)', brand: 'APsystems', type: 'micro', warrantyYears: 10 },
 ]
 
-export default function EquipmentForm({ equipment, batteryKwh, onChange }: Props) {
+export default function EquipmentForm({ equipment, batteryMode, hasExistingPv, onChange }: Props) {
   return (
     <section className="form-section">
       <h2 className="form-section__title">
         <span className="form-section__number">6</span>Équipements posés
       </h2>
       <p className="form-section__hint">
-        Marque/modèle réellement posés sur ce dossier — laissez vide si non déterminé, la page du rapport s'adapte.
+        {hasExistingPv
+          ? "Panneaux et onduleur déjà en place, non repris ici — vérifiez seulement leur compatibilité avec la batterie (onduleur hybride ou module AC selon la marque) avant chiffrage."
+          : "Marque/modèle réellement posés sur ce dossier — laissez vide si non déterminé, la page du rapport s'adapte."}
       </p>
 
       <div className="field-grid">
-        <div className="field">
-          <label>Panneaux — Marque</label>
-          <input
-            value={equipment.panelBrand}
-            onChange={(e) => onChange({ panelBrand: e.target.value })}
-            placeholder="ex. DualSun"
-          />
-        </div>
-        <div className="field">
-          <label>Panneaux — Modèle</label>
-          <input
-            value={equipment.panelModel}
-            onChange={(e) => onChange({ panelModel: e.target.value })}
-            placeholder="ex. Flash 500"
-          />
-        </div>
-        <div className="field">
-          <label>Panneaux — Garantie (ans)</label>
-          <input
-            type="number"
-            min={0}
-            value={equipment.panelWarrantyYears}
-            onChange={(e) => onChange({ panelWarrantyYears: parseOptionalNumber(e.target.value) })}
-          />
-        </div>
+        {!hasExistingPv && (
+          <>
+            <div className="field">
+              <label>Panneaux — Marque</label>
+              <input
+                value={equipment.panelBrand}
+                onChange={(e) => onChange({ panelBrand: e.target.value })}
+                placeholder="ex. DualSun"
+              />
+            </div>
+            <div className="field">
+              <label>Panneaux — Modèle</label>
+              <input
+                value={equipment.panelModel}
+                onChange={(e) => onChange({ panelModel: e.target.value })}
+                placeholder="ex. Flash 500"
+              />
+            </div>
+            <div className="field">
+              <label>Panneaux — Garantie (ans)</label>
+              <input
+                type="number"
+                min={0}
+                value={equipment.panelWarrantyYears}
+                onChange={(e) => onChange({ panelWarrantyYears: parseOptionalNumber(e.target.value) })}
+              />
+            </div>
 
-        <div className="field field--full">
-          <label>Onduleur — Marque habituelle</label>
-          <div className="preset-row">
-            {INVERTER_PRESETS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                className={`preset-pill${equipment.inverterBrand === preset.brand ? ' preset-pill--active' : ''}`}
-                onClick={() =>
-                  onChange({
-                    inverterBrand: preset.brand,
-                    inverterType: preset.type,
-                    inverterWarrantyYears: preset.warrantyYears,
-                    inverterModel: '',
-                  })
-                }
+            <div className="field field--full">
+              <label>Onduleur — Marque habituelle</label>
+              <div className="preset-row">
+                {INVERTER_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className={`preset-pill${equipment.inverterBrand === preset.brand ? ' preset-pill--active' : ''}`}
+                    onClick={() =>
+                      onChange({
+                        inverterBrand: preset.brand,
+                        inverterType: preset.type,
+                        inverterWarrantyYears: preset.warrantyYears,
+                        inverterModel: '',
+                      })
+                    }
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="field">
+              <label>Onduleur — Marque</label>
+              <input
+                value={equipment.inverterBrand}
+                onChange={(e) => onChange({ inverterBrand: e.target.value })}
+                placeholder="ex. SolarEdge"
+              />
+            </div>
+            <div className="field">
+              <label>
+                Onduleur — Modèle
+                {equipment.inverterType === 'micro' && <span className="auto-badge">Micro</span>}
+              </label>
+              <input
+                value={equipment.inverterModel}
+                onChange={(e) => onChange({ inverterModel: e.target.value })}
+                placeholder={equipment.inverterType === 'micro' ? 'ex. IQ8+' : 'ex. SUN2000-6KTL'}
+              />
+            </div>
+            <div className="field">
+              <label>Onduleur — Garantie (ans)</label>
+              <input
+                type="number"
+                min={0}
+                value={equipment.inverterWarrantyYears}
+                onChange={(e) => onChange({ inverterWarrantyYears: parseOptionalNumber(e.target.value) })}
+              />
+            </div>
+            <div className="field field--full">
+              <label>Type d'onduleur</label>
+              <select
+                value={equipment.inverterType}
+                onChange={(e) => onChange({ inverterType: e.target.value as InverterType })}
               >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="field">
-          <label>Onduleur — Marque</label>
-          <input
-            value={equipment.inverterBrand}
-            onChange={(e) => onChange({ inverterBrand: e.target.value })}
-            placeholder="ex. SolarEdge"
-          />
-        </div>
-        <div className="field">
-          <label>
-            Onduleur — Modèle
-            {equipment.inverterType === 'micro' && <span className="auto-badge">Micro</span>}
-          </label>
-          <input
-            value={equipment.inverterModel}
-            onChange={(e) => onChange({ inverterModel: e.target.value })}
-            placeholder={equipment.inverterType === 'micro' ? 'ex. IQ8+' : 'ex. SUN2000-6KTL'}
-          />
-        </div>
-        <div className="field">
-          <label>Onduleur — Garantie (ans)</label>
-          <input
-            type="number"
-            min={0}
-            value={equipment.inverterWarrantyYears}
-            onChange={(e) => onChange({ inverterWarrantyYears: parseOptionalNumber(e.target.value) })}
-          />
-        </div>
-        <div className="field field--full">
-          <label>Type d'onduleur</label>
-          <select
-            value={equipment.inverterType}
-            onChange={(e) => onChange({ inverterType: e.target.value as InverterType })}
-          >
-            <option value="central">Onduleur central (1 pour toute l'installation)</option>
-            <option value="micro">Micro-onduleurs (1 par panneau)</option>
-          </select>
-        </div>
+                <option value="central">Onduleur central (1 pour toute l'installation)</option>
+                <option value="micro">Micro-onduleurs (1 par panneau)</option>
+              </select>
+            </div>
+          </>
+        )}
 
-        {batteryKwh > 0 && (
+        {batteryMode === 'physique' && (
           <>
             <div className="field">
               <label>Batterie — Marque</label>

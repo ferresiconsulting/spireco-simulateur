@@ -49,6 +49,41 @@ export function suggestBatteryKwh(annualConsumptionKwh: number, dayConsumptionPe
   return nearestStandardSize(rawBattery, BATTERY_SIZES)
 }
 
+/**
+ * Client déjà équipé : contrairement à une installation neuve (où le kit
+ * est dimensionné en même temps que la batterie, donc quasi toujours assez
+ * de surplus à stocker), un kit existant peut très bien ne couvrir même pas
+ * la demande de jour — auquel cas il n'y a AUCUN surplus exporté à capter,
+ * et suggérer une grosse batterie sur la seule base du besoin de nuit
+ * (suggestBatteryKwh ci-dessus) serait trompeur : elle ne se remplirait
+ * jamais. On borne donc la suggestion par le surplus réellement disponible.
+ */
+export function suggestBatteryKwhFromSurplus(exportedAnnualKwh: number): number {
+  if (exportedAnnualKwh <= 0) return BATTERY_SIZES[0]
+  const rawBattery = exportedAnnualKwh / 365
+  return nearestStandardSize(rawBattery, BATTERY_SIZES)
+}
+
+/**
+ * Client déjà équipé, kit trop petit pour dégager du surplus : le chiffre
+ * concret à donner en RDV pour "combien de panneaux en plus faudrait-il".
+ * Même heuristique que suggestKitKwc (production annuelle ≈ consommation
+ * annuelle), mais sans le calage sur le catalogue KIT_SIZES — ce n'est pas
+ * un kit neuf à vendre seul, juste un complément dont la taille dépend de ce
+ * qui est déjà en toiture. Arrondi au demi-kWc (1 panneau de 500 Wc, cf.
+ * PANEL_WATTAGE_WC) pour rester un chiffre commercialement concret.
+ */
+export function suggestAdditionalKitKwc(
+  existingKitKwc: number,
+  totalConsumptionKwh: number,
+  regionYield: number
+): number {
+  if (totalConsumptionKwh <= 0 || regionYield <= 0) return 0
+  const idealTotalKwc = totalConsumptionKwh / regionYield
+  const rawAdditional = Math.max(0, idealTotalKwc - existingKitKwc)
+  return Math.round(rawAdditional * 2) / 2
+}
+
 export function maxKwcFromRoofSurface(roofSurfaceM2: number): number {
   return Math.floor((roofSurfaceM2 / 5.5) * 2) / 2
 }

@@ -22,20 +22,28 @@ const PLOT_H = CHART_H - PAD_T - PAD_B
 
 const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, style }, ref) => {
   const { system } = data
-  const { financial } = calculation
+  const { financial, financialWithExtraPanels, suggestedAdditionalKitKwc } = calculation
 
-  const solutionParts: string[] = [`Kit PV ${system.kitKwc} kWc`, `Batterie ${system.batteryKwh} kWh`]
+  const solutionParts: string[] = system.hasExistingPv
+    ? [`Panneaux existants ${system.kitKwc} kWc`]
+    : [`Kit PV ${system.kitKwc} kWc`]
+  if (system.batteryMode === 'physique') solutionParts.push(`Batterie physique ${system.batteryKwh} kWh`)
+  if (system.batteryMode === 'virtuelle') solutionParts.push('Batterie virtuelle (abonnement)')
   if (system.heatPump) solutionParts.push('Pompe à chaleur')
   if (system.hotWaterThermo) solutionParts.push('Eau chaude thermodynamique')
 
   const milestones = financial ? financial.projection.filter((p) => [1, 5, 10, 15, 20].includes(p.year)) : []
 
+  // Client déjà équipé : le kit existant n'apparaît pas dans l'offre (prix à
+  // 0, cf. computeOfferBreakdown qui ignore les lignes à 0€) et seule l'aide
+  // batterie dédiée s'applique, pas l'aide PV neuf.
+  const subsidiesForOffer = system.hasExistingPv ? data.finance.batterySubsidies : data.finance.subsidies
   const offer = financial
     ? computeOfferBreakdown({
         kitKwc: system.kitKwc,
-        kitInstalledPrice: data.finance.kitInstalledPrice as number,
-        batteryInstalledPrice: data.finance.batteryInstalledPrice as number,
-        subsidies: data.finance.subsidies,
+        kitInstalledPrice: system.hasExistingPv ? 0 : (data.finance.kitInstalledPrice as number),
+        batteryInstalledPrice: system.batteryMode === 'physique' ? (data.finance.batteryInstalledPrice as number) : 0,
+        subsidies: subsidiesForOffer,
       })
     : null
 
@@ -65,7 +73,7 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
           strokeDasharray="4 4"
         />
         <text x={CHART_W - PAD_R} y={costY - 6} fontSize={10} fill="var(--slate)" textAnchor="end">
-          Coût installation — {formatEuro(financial.installationCost)}
+          {system.hasExistingPv ? 'Coût batterie' : 'Coût installation'} — {formatEuro(financial.installationCost)}
         </text>
 
         <polyline points={points} fill="none" stroke="var(--green)" strokeWidth={2.5} />
@@ -98,27 +106,45 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
 
       {!financial ? (
         <div className="empty-state">
-          À compléter : renseignez le prix du kit PV et de la batterie pour générer la simulation financière.
+          {system.hasExistingPv
+            ? 'À compléter : renseignez le prix de la batterie pour générer la simulation financière.'
+            : 'À compléter : renseignez le prix du kit PV et de la batterie pour générer la simulation financière.'}
         </div>
       ) : (
         <>
           <div className="dashboard-grid">
             <div className="dash-card">
-              <div className="dash-card__label">Facture annuelle actuelle</div>
+              <div className="dash-card__label">
+                {system.hasExistingPv ? 'Facture actuelle (avec PV, sans batterie)' : 'Facture annuelle actuelle'}
+              </div>
               <div className="dash-card__value">{formatEuro(financial.currentInvoice)}</div>
             </div>
             <div className="dash-card dash-card--green">
-              <div className="dash-card__label">Économie annuelle estimée</div>
+              <div className="dash-card__label">
+                {system.hasExistingPv ? 'Économie annuelle apportée par la batterie' : 'Économie annuelle estimée'}
+              </div>
               <div className="dash-card__value">{formatEuro(financial.year1Saving)}</div>
             </div>
             <div className="dash-card">
-              <div className="dash-card__label">Nouvelle facture estimée</div>
+              <div className="dash-card__label">{system.hasExistingPv ? 'Nouvelle facture avec batterie' : 'Nouvelle facture estimée'}</div>
               <div className="dash-card__value">{formatEuro(financial.newInvoice)}</div>
             </div>
             <div className="dash-card">
-              <div className="dash-card__label">Investissement estimé</div>
+              <div className="dash-card__label">{system.hasExistingPv ? 'Investissement batterie' : 'Investissement estimé'}</div>
               <div className="dash-card__value">{formatEuro(financial.installationCost)}</div>
             </div>
+            {financial.annualServiceFee > 0 && (
+              <div className="dash-card">
+                <div className="dash-card__label">Abonnement batterie virtuelle</div>
+                <div className="dash-card__value">{formatEuro(financial.annualServiceFee / 12)} / mois</div>
+              </div>
+            )}
+            {financial.equipmentYear1Saving > 0 && (
+              <div className="dash-card dash-card--green">
+                <div className="dash-card__label">Économie PAC / eau chaude thermo. (an 1)</div>
+                <div className="dash-card__value">{formatEuro(financial.equipmentYear1Saving)}</div>
+              </div>
+            )}
             <div className="dash-card dash-card--orange dash-card--full">
               <div>
                 <div className="dash-card__label">Retour sur investissement</div>
@@ -175,11 +201,11 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
                     <td className="num">{formatEuro(offer.totalTva)}</td>
                     <td className="num">{formatEuro(offer.totalTtc)}</td>
                   </tr>
-                  {data.finance.subsidies > 0 && (
+                  {subsidiesForOffer > 0 && (
                     <tr>
-                      <td>Aides / subventions</td>
+                      <td>{system.hasExistingPv ? 'Aide batterie' : 'Aides / subventions'}</td>
                       <td className="num" colSpan={2}></td>
-                      <td className="num">– {formatEuro(data.finance.subsidies)}</td>
+                      <td className="num">– {formatEuro(subsidiesForOffer)}</td>
                     </tr>
                   )}
                   <tr>
@@ -201,7 +227,7 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
             <thead>
               <tr>
                 <th>Horizon</th>
-                <th className="num">Facture sans PV</th>
+                <th className="num">{system.hasExistingPv ? 'Facture avant batterie' : 'Facture sans PV'}</th>
                 <th className="num">Économie annuelle</th>
                 <th className="num">Économie cumulée</th>
               </tr>
@@ -226,6 +252,60 @@ const SituationPage = forwardRef<HTMLDivElement, Props>(({ data, calculation, st
               <strong>Gain net sur 20 ans :</strong> {formatEuro(financial.netGain20y)}
             </div>
           </div>
+
+          {financialWithExtraPanels && (
+            <>
+              <h3 className="section-title" style={{ fontSize: 14, marginTop: 16 }}>
+                Avec ou sans les {suggestedAdditionalKitKwc} kWc de panneaux en plus ?
+              </h3>
+              <p className="section-subtitle">
+                Même point de départ (facture actuelle avec vos panneaux existants, sans batterie) — comparaison de
+                ce qu'apportent les deux options.
+              </p>
+              <table className="report-table">
+                <thead>
+                  <tr>
+                    <th>Option</th>
+                    <th className="num">Investissement</th>
+                    <th className="num">Économie annuelle</th>
+                    <th className="num">Nouvelle facture</th>
+                    <th className="num">Retour sur invest.</th>
+                    <th className="num">Gain net 20 ans</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Batterie seule ({system.batteryKwh} kWh)</td>
+                    <td className="num">{formatEuro(financial.installationCost)}</td>
+                    <td className="num">{formatEuro(financial.year1Saving)}</td>
+                    <td className="num">{formatEuro(financial.newInvoice)}</td>
+                    <td className="num">
+                      {financial.roiYears !== null ? `${formatNumber(financial.roiYears, 1)} ans` : 'Non atteint (20 ans)'}
+                    </td>
+                    <td className="num">{formatEuro(financial.netGain20y)}</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      Batterie + {suggestedAdditionalKitKwc} kWc en plus
+                    </td>
+                    <td className="num">{formatEuro(financialWithExtraPanels.installationCost)}</td>
+                    <td className="num">{formatEuro(financialWithExtraPanels.year1Saving)}</td>
+                    <td className="num">{formatEuro(financialWithExtraPanels.newInvoice)}</td>
+                    <td className="num">
+                      {financialWithExtraPanels.roiYears !== null
+                        ? `${formatNumber(financialWithExtraPanels.roiYears, 1)} ans`
+                        : 'Non atteint (20 ans)'}
+                    </td>
+                    <td className="num">{formatEuro(financialWithExtraPanels.netGain20y)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="context-block__note">
+                Les deux lignes partent de la même facture actuelle (
+                {formatEuro(financial.currentInvoice)}) — seul change ce qui est ajouté à l'installation existante.
+              </p>
+            </>
+          )}
         </>
       )}
 
